@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Ultimate Study Planner & Focus Engine — By Cornelius Aurelius</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+/* GLOBAL BRANDING — Black + Neon Blue */
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;}
+body{
+    background:#000;
+    color:#d6ecff;
+    padding-bottom:100px;
+}
+header{
+    text-align:center;
+    padding:28px 20px;
+    font-size:26px;
+    font-weight:bold;
+    color:#4ab3ff;
+    text-shadow:0 0 12px #4ab3ff;
+}
+
+/* CONTAINER */
+.container{
+    max-width:900px;
+    margin:25px auto;
+    padding:22px;
+    background:#0d1116;
+    border-radius:16px;
+    box-shadow:0 0 20px #031623 inset,0 0 12px #093c57;
+}
+
+/* LABELS + INPUTS */
+label{display:block;margin-top:18px;font-weight:bold;color:#4ab3ff;}
+input,select,textarea{
+    width:100%;
+    padding:14px;
+    margin-top:6px;
+    border-radius:12px;
+    border:1px solid #0f2d40;
+    background:#071016;
+    color:#d6ecff;
+    font-size:16px;
+    box-shadow:0 0 12px #031623 inset;
+}
+textarea{resize:vertical;}
+
+/* BUTTON */
+button{
+    width:100%;
+    margin-top:22px;
+    padding:16px;
+    background:#4ab3ff;
+    border:none;
+    border-radius:12px;
+    color:#000;
+    font-weight:bold;
+    font-size:18px;
+    cursor:pointer;
+    box-shadow:0 0 20px #4ab3ff;
+    transition:0.25s;
+}
+button:hover{
+    background:#76c3ff;
+    box-shadow:0 0 25px #76c3ff;
+}
+
+/* LOADER */
+#loader{
+    display:none;
+    margin-top:20px;
+    text-align:center;
+}
+.spinner{
+    width:50px;height:50px;
+    border:6px solid #093c57;
+    border-top-color:#4ab3ff;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+    margin:auto;
+}
+@keyframes spin{100%{transform:rotate(360deg);}}
+.loading-text{
+    font-size:16px;
+    color:#4ab3ff;
+    margin-top:12px;
+    animation:blink 1.2s infinite;
+}
+@keyframes blink{50%{opacity:0.4;}}
+
+/* RESULTS */
+#resultArea{
+    display:none;
+    margin-top:28px;
+    padding:20px;
+    border-radius:14px;
+    background:#070c11;
+    box-shadow:0 0 14px #082434 inset;
+    animation:fadeIn 0.5s ease;
+}
+@keyframes fadeIn{
+    from{opacity:0;transform:translateY(12px);}
+    to{opacity:1;transform:translateY(0);}
+}
+.card{
+    margin-top:18px;
+    padding:16px;
+    border-radius:12px;
+    background:#0f141b;
+    box-shadow:0 0 14px #06151f inset;
+}
+
+/* TIMER RING */
+.timer-wrapper{
+    display:flex;
+    justify-content:center;
+    margin-top:20px;
+}
+#timerCircle{
+    width:180px;
+    height:180px;
+    border-radius:50%;
+    border:8px solid #093c57;
+    position:relative;
+    box-shadow:0 0 22px #093c57;
+}
+#timerInner{
+    position:absolute;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    color:#4ab3ff;
+    font-size:28px;
+    font-weight:bold;
+}
+
+/* FOOTER */
+footer{
+    margin-top:40px;
+    text-align:center;
+    opacity:0.75;
+    color:#5caeff;
+    font-size:14px;
+}
+footer a{color:#4ab3ff;font-weight:bold;}
+</style>
+</head>
+
+<body>
+
+<header>Ultimate Study Planner & Focus Engine</header>
+
+<div class="container">
+    <p>Build your ideal study session with advanced logic, brain-state detection, productivity insights, and an integrated focus timer.</p>
+
+    <label>What are you studying today?</label>
+    <input id="subject" placeholder="Example: Mathematics, Coding, Biology">
+
+    <label>Difficulty Level</label>
+    <select id="difficulty">
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+        <option value="extreme">Extreme</option>
+    </select>
+
+    <label>Available Time (minutes)</label>
+    <input type="number" id="time" placeholder="Ex: 45">
+
+    <label>Your Current Energy Level</label>
+    <select id="energy">
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+        <option value="empty">Empty</option>
+    </select>
+
+    <label>Your Stress Level</label>
+    <select id="stress">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+        <option value="extreme">Extreme</option>
+    </select>
+
+    <button onclick="startPlanning()">Generate Study Plan</button>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <div class="loading-text">Optimising your study session...</div>
+    </div>
+
+    <div id="resultArea"></div>
+</div>
+
+
+<footer>
+    Created by <b>CORNELIUS AURELIUS</b><br>
+    <a href="https://zenodo.org/records/17362534" target="_blank">The Peace License</a>
+</footer>
+
+
+<script>
+/* ---------------------------- */
+/* ENGINE: BUILD STUDY PLAN     */
+/* ---------------------------- */
+function startPlanning(){
+    document.getElementById("loader").style.display="block";
+    document.getElementById("resultArea").style.display="none";
+
+    setTimeout(runPlanner, 1200); // UX delay
+}
+
+function runPlanner(){
+    document.getElementById("loader").style.display="none";
+
+    const subject = document.getElementById("subject").value.trim();
+    const difficulty = document.getElementById("difficulty").value;
+    const time = parseInt(document.getElementById("time").value)||30;
+    const energy = document.getElementById("energy").value;
+    const stress = document.getElementById("stress").value;
+
+    const session = generateSession(difficulty,time,energy,stress);
+    const tips = generateTips(energy,stress);
+    const motivation = motivationalMessage();
+
+    document.getElementById("resultArea").innerHTML = `
+        <div class="card">
+            <h3 style="color:#4ab3ff;">Study Plan for ${subject}</h3>
+            <p>${session.plan}</p>
+        </div>
+
+        <div class="card">
+            <h3 style="color:#4ab3ff;">Focus Breakdown</h3>
+            <p>${session.breakdown}</p>
+        </div>
+
+        <div class="card">
+            <h3 style="color:#4ab3ff;">Advice for Your Current State</h3>
+            <p>${tips}</p>
+        </div>
+
+        <div class="card">
+            <h3 style="color:#4ab3ff;">Motivation</h3>
+            <p>${motivation}</p>
+        </div>
+
+        <div class="card">
+            <h3 style="color:#4ab3ff;">Focus Timer</h3>
+            <div class="timer-wrapper">
+                <div id="timerCircle">
+                    <div id="timerInner">${session.focus}m</div>
+                </div>
+            </div>
+            <button onclick="startTimer(${session.focus})">Start Focus Timer</button>
+        </div>
+    `;
+
+    document.getElementById("resultArea").style.display="block";
+}
+
+/* ---------------------------- */
+/* INTELLIGENT SESSION BUILDER  */
+/* ---------------------------- */
+function generateSession(diff,time,energy,stress){
+    let focus = Math.floor(time*0.7);
+    let breakTime = time-focus;
+
+    if(energy==="low") focus -= 5;
+    if(energy==="empty") focus -= 10;
+    if(stress==="high") focus -= 5;
+
+    if(diff==="hard") focus += 5;
+    if(diff==="extreme") focus += 10;
+
+    if(focus < 10) focus = 10;
+
+    const plan = `
+        • ${focus} minutes of deep focus  
+        • ${breakTime} minutes of recovery  
+        • Priority: hardest topic first  
+        • Use the 5-second rule to begin  
+        • Remove all distractions  
+    `;
+
+    const breakdown = `
+        Difficulty: ${diff}<br>
+        Energy: ${energy}<br>
+        Stress: ${stress}<br>
+        Focus Time: ${focus} minutes<br>
+        Break Time: ${breakTime} minutes
+    `;
+
+    return {focus, plan, breakdown};
+}
+
+/* ---------------------------- */
+/* ADVICE ENGINE                */
+/* ---------------------------- */
+function generateTips(energy,stress){
+    let msg="";
+
+    if(energy==="high") msg+="Your energy is excellent. Push hard and learn aggressively.<br>";
+    if(energy==="medium") msg+="Solid energy. You can complete a productive session.<br>";
+    if(energy==="low") msg+="Start slow. Momentum will build naturally.<br>";
+    if(energy==="empty") msg+="Choose gentle tasks. Preserve your energy.<br>";
+
+    if(stress==="medium") msg+="Focus on one thing at a time.<br>";
+    if(stress==="high") msg+="Short sessions work best. Avoid overload.<br>";
+    if(stress==="extreme") msg+="You need calm first. Breathe for 60 seconds.<br>";
+
+    return msg;
+}
+
+/* ---------------------------- */
+/* MOTIVATION ENGINE            */
+/* ---------------------------- */
+function motivationalMessage(){
+    const lines=[
+        "Small progress compounds into greatness.",
+        "You are far more capable than you think.",
+        "Future you is proud that you showed up today.",
+        "Focus is a superpower — and you have it.",
+        "Your only competition is yesterday's version of you."
+    ];
+    return lines[Math.floor(Math.random()*lines.length)];
+}
+
+/* ---------------------------- */
+/* FOCUS TIMER (ANIMATED RING)  */
+/* ---------------------------- */
+let timerInterval;
+
+function startTimer(minutes){
+    clearInterval(timerInterval);
+
+    let totalSeconds = minutes*60;
+    const circle = document.getElementById("timerCircle");
+    const inner = document.getElementById("timerInner");
+
+    timerInterval = setInterval(()=>{
+        totalSeconds--;
+
+        let mins = Math.floor(totalSeconds/60);
+        let secs = totalSeconds%60;
+
+        inner.innerHTML = `${mins}:${secs<10?"0"+secs:secs}`;
+
+        const percent = (totalSeconds/(minutes*60))*100;
+        circle.style.borderColor = percent<30 ? "#ff4444" : "#4ab3ff";
+
+        if(totalSeconds<=0){
+            clearInterval(timerInterval);
+            inner.innerHTML="DONE!";
+            circle.style.borderColor="#4ab3ff";
+        }
+    },1000);
+}
+</script>
+
+</body>
+</html>
